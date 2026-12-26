@@ -1,0 +1,16 @@
+<idea-plugin>
+  <id>dev.local.devicecapture</id>
+  <name>DeviceSnap</name>
+  <version>0.1.1</version>
+  <vendor>DeviceSnap</vendor>
+  <description>Capture screenshots and recordings on Android, HarmonyOS and iOS devices. Review local media in an adaptive tool window.</description>
+  <idea-version since-build="253"/>
+  <depends>com.intellij.modules.platform</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <toolWindow id="DeviceSnap" anchor="right" icon="/capture.svg" factoryClass="capture.Factory"/>
+  </extensions>
+  <actions>
+    <action id="DeviceCapture.Screenshot" class="capture.Screenshot" text="DeviceSnap: 截图"/>
+    <action id="DeviceCapture.Record" class="capture.Record" text="DeviceSnap: 开始或停止录屏"/>
+  </actions>
+</idea-plugin>
