@@ -31,7 +31,7 @@ class HarmonyEmulator(private val t: List<String>, private val out: Output, ffmp
                         check(!snap.contains("fail",true)) { snap }
                         command(t+listOf("file","recv",remote,frame.absolutePath))
                         val data=frame.readBytes()
-                        check(data.size>2 && data[0]==(-1).toByte() && data[1]==(-40).toByte()) { "无法获取模拟器画面" }
+                        check(data.size>2 && data[0]==(-1).toByte() && data[1]==(-40).toByte()) { tr("frame") }
                         val elapsed=(System.nanoTime()-begin)/100_000_000
                         do {
                             input.write(data)
@@ -41,7 +41,7 @@ class HarmonyEmulator(private val t: List<String>, private val out: Output, ffmp
                         if (wait>0) Thread.sleep(wait)
                     } while (!stopped)
                 }
-                check(encoder.waitFor(20,TimeUnit.SECONDS) && encoder.exitValue()==0) { "模拟器视频编码失败" }
+                check(encoder.waitFor(20,TimeUnit.SECONDS) && encoder.exitValue()==0) { tr("encode") }
                 result.complete(out.commit())
             } catch (e: Exception) {
                 result.completeExceptionally(IllegalStateException(log.readText().takeLast(220).ifBlank { e.message },e))

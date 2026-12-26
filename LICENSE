@@ -1,0 +1,84 @@
+DeviceSnap Source-Available License v1.0
+Developer End User License Agreement (EULA)
+
+Copyright (c) 2026 gdutxiaoxu
+Original repository: https://github.com/gdutxiaoxu/DeviceSnap
+Licensing and support: gdutxiaoxu@163.com
+
+1. Parties and scope
+This agreement is between gdutxiaoxu (Developer) and you, the individual or
+organization using DeviceSnap. If acting for an organization you must have
+authority to bind it. By accepting this agreement or exercising the rights
+below, you agree to these terms. If you disagree, do not exercise these rights.
+Software means the Developer's DeviceSnap source, binaries, assets and
+documentation. A Derivative incorporates or adapts protected portions of
+the Software. Independent implementations are outside this definition.
+Third-party components and separately installed tools retain their own terms.
+
+2. Free rights
+Subject to these terms, the Developer grants you a worldwide, non-exclusive,
+royalty-free, non-transferable license to use, inspect, copy, build and modify
+the Software for personal, educational and internal business use. Employees
+and contractors may use and share internal builds for your work under these
+terms. You may develop, test, demonstrate and deliver paid products and
+client projects with DeviceSnap, provided you do not deliver the Software
+or a Derivative as part of the commercial offering. You may redistribute
+unmodified or modified copies without commercial purpose under this license.
+Each recipient obtains rights directly under these terms. You may not
+sublicense, remove restrictions or grant additional rights to the Software.
+
+3. Attribution
+Preserve all copyright and attribution notices, this license and NOTICE in
+copies, forks and Derivatives. In every redistribution, include these files
+and display "DeviceSnap by gdutxiaoxu" and the full original repository URL
+https://github.com/gdutxiaoxu/DeviceSnap prominently in the README, About
+screen or accompanying user documentation. Mark modified distributions
+with the modifier, date and material changes. Do not imply endorsement.
+No right to use names or marks is granted beyond truthful identification.
+
+4. Commercial exploitation
+Except as permitted by sections 2 and 6, obtain the Developer's prior
+express written authorization to commercialize the Software or a Derivative.
+This includes selling, renting, licensing for a fee, monetizing repackaged
+versions through subscriptions or ads, bundling with commercial products
+or paid services, or providing its capture or preview functionality to
+others as a commercial hosted service. This applies equally to competing
+products that incorporate protected portions. Attribution alone does not
+authorize these uses. Separate written terms control only the rights they
+expressly cover.
+
+5. Output and responsibility
+This license imposes no attribution, watermark, payment or licensing
+requirement on independent products, screenshots, recordings, demonstrations
+or reports created using the Software. It gives no rights to third-party
+content. Obtain necessary device and content permissions, protect private
+data and comply with applicable law, including export controls.
+
+6. Marketplace
+The Developer separately authorizes JetBrains and its authorized distribution
+partners to host, test, review, reproduce, promote and distribute official
+builds as provided by the applicable JetBrains Marketplace Developer Agreement.
+JetBrains is not a party to this EULA and assumes no liability under it.
+The Developer alone provides plugin support. Applicable Marketplace terms
+govern your use of that platform. Nothing here restricts rights granted to
+JetBrains under the Developer Agreement.
+
+7. Ownership and termination
+All rights not granted are reserved. Contributors retain their rights in
+their contributions. This license alone does not authorize commercial
+relicensing of third-party contributions. You may terminate by ceasing use.
+Your rights terminate if a breach remains uncured 30 days after written
+notice. On termination cease use and distribution and remove copies you
+control, except where retention is legally required. Compliant recipients'
+rights are unaffected. Ownership, disclaimers, liability limits and accrued
+claims survive termination.
+
+8. Warranty and liability
+To the maximum extent permitted by law, the Software is provided as is,
+without express or implied warranties, including merchantability, fitness
+for a particular purpose and non-infringement. To that extent the Developer
+and contributors are not liable for damages arising from its use or
+inability to use it, including lost data, profits or interruption of work.
+Nothing excludes mandatory consumer rights or liability that cannot lawfully
+be limited. If a provision is unenforceable the remainder continues to apply.
+The English text controls to the extent permitted by law.

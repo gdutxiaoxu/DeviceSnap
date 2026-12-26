@@ -1,18 +1,20 @@
 # DeviceSnap
 
-[English](README.md) · [自测记录](docs/testing.md) · [更新日志](CHANGELOG.md)
+[English](README.md) · [0.2.0 自测](docs/testing-0.2.0.md) · [上架准备](docs/marketplace.md) · [更新日志](CHANGELOG.md)
 
-在 IntelliJ IDEA 或 Android Studio 中选择 Android、鸿蒙或 iOS 设备，直接截图、录屏和预览。当前支持 macOS。针对 IntelliJ 平台 253 编译，验证环境为 IntelliJ IDEA 2025.3.3、Android Studio 2025.3.4。通过外部 SDK 操作设备，无需修改被测项目。未发布到 Marketplace。
+在 IntelliJ IDEA 或 Android Studio 中选择 Android、鸿蒙或 iOS 设备，直接截图、录屏和预览。当前支持 macOS。针对 IntelliJ 平台 253 编译，验证环境为 IntelliJ IDEA 2025.3.3、Android Studio 2025.3.4。通过外部 SDK 操作设备，无需修改被测项目。
 
-原名 Device Capture。自 0.1.1 起使用 DeviceSnap。保留插件 ID、设置存储和快捷键动作 ID。升级后历史记录和自定义目录仍沿用原配置，旧文件不移动。
+**从 0.1.x 升级** 请停止录屏，记下目录和快捷键，在插件管理中卸载旧 Device Capture 或 DeviceSnap（`dev.local.devicecapture`），按提示重启后再安装新版（`io.github.gdutxiaoxu.devicesnap`）。两者共用动作 ID 和配置文件，不能并装。保留 `deviceCapture.xml` 时可复用已有配置。旧版默认目录可能未写入文件，如需沿用，请在设置里重新选择 Pictures/DeviceCapture 和 Movies/DeviceCapture。安装后请复核目录、自动复制和快捷键。插件不移动旧文件。
+
+![在底部预览录屏及近期文件，画面为演示数据](docs/marketplace/bottom.png)
 
 ## 使用
 
 首次安装请先按下方「构建与验证」生成 ZIP。
 
-1. 在 IDE 的 Settings → Plugins → 齿轮 → Install Plugin from Disk 选择 `build/DeviceSnap-0.1.1.zip`，按 IDE 提示重新加载。
+1. 在 IDE 的 Settings → Plugins → 齿轮 → Install Plugin from Disk 选择 `build/DeviceSnap-0.2.0.zip`，按 IDE 提示重新加载。
 2. 打开 View → Tool Windows → DeviceSnap。选择目标设备。若列表不完整，在齿轮里检查工具路径，多个 ADB 端口用英文逗号分隔。
-3. 点击文件夹或齿轮设置截图、录屏各自的本地绝对路径。默认在用户目录 Pictures/DeviceSnap 和 Movies/DeviceSnap。默认将截图复制到剪贴板，可取消。
+3. 点击文件夹或齿轮设置截图、录屏各自的本地绝对路径。默认在用户目录 Pictures/DeviceSnap 和 Movies/DeviceSnap。新安装默认关闭自动复制。设置中可检测工具路径、清空记录并保留文件。路径检测只检查可执行文件，设备授权和 SDK 能力请另行确认。
 4. 点击截图保存原图。点击录屏启动，再次点击停止。等待视频封装和下载完成后再断开。设备自动停止时插件会尝试保存。下载失败先恢复连接再重试，手动结束重试前确认手机已停止录屏。
 5. 用标题栏切换按钮或原生停靠菜单切换右侧和底部。布局随可用尺寸变化。双击预览进入独立窗口，图片支持滚轮缩放和拖动，视频支持播放、暂停、跳转。最近记录最多保存 100 条索引，移出记录不会删除文件。
 6. 在 Keymap 查找 DeviceSnap 为截图和录屏配置快捷键。首次使用先打开面板并等待扫描完成。
@@ -36,3 +38,11 @@
 ```
 
 测试需要 Python 3、FFmpeg 和 ffprobe。test 会验证 HDC、devicectl 录屏参数、失败重试、ADB 多端口、预览抽帧，并列出在线设备。若在 test 后追加明确的设备 ID，将真实截图录屏，切换系统设置页面以产生动态画面，并用 FFmpeg 检查文件。仅对专用测试设备使用。生成内容位于 build 下，勿分享包含设备画面的整个目录。sandbox.sh 用独立配置运行指定 IDE，构建产物和测试数据不会打进安装包。
+
+## 许可和支持
+
+DeviceSnap by gdutxiaoxu · https://github.com/gdutxiaoxu/DeviceSnap
+
+本项目采用[源码可见许可 v1.0](LICENSE_ZH.md)（[英文协议及 EULA](LICENSE)）。个人、企业内部、商业项目开发测试均可免费使用。分叉和再分发须保留 [NOTICE](NOTICE)、协议、原作者及完整原仓库地址。商业化插件本身或衍生作品须事先取得[书面授权](COMMERCIAL_LICENSE.md)。使用插件生成的截图和录屏无须标注 DeviceSnap。
+
+请先阅读[隐私说明](PRIVACY.md)。问题请提交至 [Issues](https://github.com/gdutxiaoxu/DeviceSnap/issues)，授权和私密反馈请联系 gdutxiaoxu@163.com。请勿上传未脱敏的设备画面、标识和日志。

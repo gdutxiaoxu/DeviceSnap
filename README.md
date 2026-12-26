@@ -1,6 +1,6 @@
 # DeviceSnap
 
-[简体中文](README_ZH.md) · [Test notes](docs/testing.md) · [Changelog](CHANGELOG.md)
+[简体中文](README_ZH.md) · [0.2.0 tests](docs/testing-0.2.0.md) · [Release checklist](docs/marketplace.md) · [Changelog](CHANGELOG.md)
 
 Capture screenshots and record Android, HarmonyOS and iOS screens from IntelliJ IDEA or Android Studio on macOS. Pick a connected device, capture its screen and review the result without leaving the editor.
 
@@ -8,7 +8,11 @@ Capture screenshots and record Android, HarmonyOS and iOS screens from IntelliJ 
 - Set separate image and video folders, copy screenshots and browse the last 100 captures.
 - Zoom and pan images, seek through recordings or open media in a separate window.
 
+![Video preview and recent captures in the bottom dock with sample data](docs/marketplace/bottom.png)
+
 ## Build and install
+
+**Upgrading from 0.1.x** Stop recording and note your folders and shortcuts. Uninstall Device Capture or DeviceSnap (`dev.local.devicecapture`) and restart if requested before installing `io.github.gdutxiaoxu.devicesnap`. Do not run both. The action IDs and `deviceCapture.xml` storage are shared. Keep the file to reuse existing settings. Old default paths may have been omitted. To keep them, reselect Pictures/DeviceCapture and Movies/DeviceCapture in Settings. Verify folders, clipboard preferences and key bindings after migration. Saved media is not moved.
 
 Use an IntelliJ Platform 253 distribution with its bundled Kotlin compiler and JBR. Tested with IntelliJ IDEA 2025.3.3 and Android Studio 2025.3.4.
 
@@ -20,9 +24,9 @@ cd DeviceSnap
 
 If auto-detection picks the wrong IDE, set `IDE_HOME` to its Contents directory, for example `export IDE_HOME="/Applications/IntelliJ IDEA.app/Contents"`.
 
-1. Open **Settings → Plugins → ⚙ → Install Plugin from Disk** and select `build/DeviceSnap-0.1.1.zip` without extracting it.
-2. Open **View → Tool Windows → DeviceSnap**. The current interface uses Chinese labels.
-3. Pick a device. Use **截图** for a screenshot or **录屏** to start and stop a recording. Keep the project open and the device connected until saving finishes.
+1. Open **Settings → Plugins → ⚙ → Install Plugin from Disk** and select `build/DeviceSnap-0.2.0.zip` without extracting it.
+2. Open **View → Tool Windows → DeviceSnap**. Controls follow the IDE language, with English and Simplified Chinese labels.
+3. Pick a device. Use **Screenshot** for a screenshot or **Record** to start and stop a recording. Keep the project open and the device connected until saving finishes.
 
 ## Device tools
 
@@ -35,8 +39,18 @@ If auto-detection picks the wrong IDE, set `IDE_HOME` to its Contents directory,
 
 Install FFmpeg and ffprobe for video thumbnails and silent playback. FFmpeg is also required for HarmonyOS emulator recording and iPhone frame extraction. Set tool paths in the gear menu if needed.
 
-Media stays local. Screenshots are copied to the clipboard by default. Turn this off in settings for sensitive screens. The history limit only affects the index. It never deletes saved media.
+Media stays local. New installs start with clipboard copying off. Settings can clear history and locate executables. A successful path check does not verify device permissions or SDK capabilities. The history limit only affects the index. It never deletes saved media.
 
 ## Development
 
 Run `./build.sh test` with Python 3 and FFmpeg installed to run protocol tests and enumerate devices. Run `./sandbox.sh` after building to open a sample project with isolated IDE settings. Keep the entire `build/` directory private. Only the plugin ZIP is intended for installation.
+
+## License and support
+
+DeviceSnap by gdutxiaoxu · https://github.com/gdutxiaoxu/DeviceSnap
+
+[Source-Available License v1.0 and EULA](LICENSE) · [Chinese translation](LICENSE_ZH.md) · [Commercial permissions](COMMERCIAL_LICENSE.md) · [Privacy](PRIVACY.md)
+
+Use is free for personal work and internal business development, including paid client projects. Keep attribution, the original repository URL, [NOTICE](NOTICE) and LICENSE in forks and redistributions. Commercial exploitation of the plugin or derivatives requires prior written permission. Captured media requires no DeviceSnap attribution.
+
+Use [Issues](https://github.com/gdutxiaoxu/DeviceSnap/issues) for redacted reports or email gdutxiaoxu@163.com privately. Do not post device identifiers, credentials or sensitive screenshots.

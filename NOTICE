@@ -1,0 +1,9 @@
+DeviceSnap by gdutxiaoxu
+Copyright (c) 2026 gdutxiaoxu
+Original repository: https://github.com/gdutxiaoxu/DeviceSnap
+LicenseRef-DeviceSnap-1.0 — see LICENSE. Preserve this notice.
+Support and licensing: gdutxiaoxu@163.com
+
+IntelliJ Platform and its bundled libraries are provided by the host IDE.
+Android SDK Platform Tools, HDC, Xcode, FFmpeg and ffprobe are external tools.
+None of these tools is bundled. Their respective terms apply.

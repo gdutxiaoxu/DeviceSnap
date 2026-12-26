@@ -4,6 +4,22 @@ import java.io.File
 import javax.imageio.ImageIO
 
 fun main(args: Array<String>) {
+    val original = java.util.Locale.getDefault()
+    try {
+        java.util.Locale.setDefault(java.util.Locale.SIMPLIFIED_CHINESE)
+        uiLocale = java.util.Locale.ENGLISH
+        check(tr("snap") == "Screenshot")
+        check(tr("saved", "Demo", "09:41") == "Saved · Demo · 09:41")
+        uiLocale = java.util.Locale.SIMPLIFIED_CHINESE
+        check(tr("snap") == "截图")
+        check(tr("saved", "Demo", "09:41") == "已保存 · Demo · 09:41")
+    } finally {
+        java.util.Locale.setDefault(original)
+        uiLocale = original
+    }
+    check(!Options().copy)
+    check(Tools(mapOf("adb" to File("build").absolutePath)).find("adb") == null)
+    println("PASS English and Chinese, clipboard default, invalid executable")
     protocols()
     val root = File("build/测试 media")
     val tools = Tools()

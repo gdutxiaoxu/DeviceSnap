@@ -1,16 +1,32 @@
 <idea-plugin>
-  <id>dev.local.devicecapture</id>
+  <id>io.github.gdutxiaoxu.devicesnap</id>
   <name>DeviceSnap</name>
-  <version>0.1.1</version>
-  <vendor>DeviceSnap</vendor>
-  <description>Capture screenshots and recordings on Android, HarmonyOS and iOS devices. Review local media in an adaptive tool window.</description>
+  <version>0.2.0</version>
+  <vendor email="gdutxiaoxu@163.com" url="https://github.com/gdutxiaoxu/DeviceSnap">gdutxiaoxu</vendor>
+  <resource-bundle>messages.DeviceSnapBundle</resource-bundle>
+  <description><![CDATA[
+    Capture screenshots and record Android, HarmonyOS and iOS screens in a dockable tool window on macOS.
+    <ul>
+      <li>Choose a connected device or running simulator and set separate image and video folders.</li>
+      <li>Zoom screenshots, seek through silent video previews and browse up to 100 recent captures.</li>
+      <li>Use English or Simplified Chinese controls. Clipboard copying is opt-in on new installs.</li>
+    </ul>
+    Requires local adb, hdc or Xcode depending on the target. Install FFmpeg and ffprobe for video previews.
+    HarmonyOS emulator recording uses low-rate sampling. Physical HarmonyOS recording is experimental.
+    <p>Free for personal and internal business use. Commercial redistribution requires written permission.
+    See the <a href="https://github.com/gdutxiaoxu/DeviceSnap">original repository</a> for setup, license and privacy details.</p>
+  ]]></description>
+  <change-notes><![CDATA[
+    <p>New publisher ID. Uninstall local 0.1.x builds before installation. Settings storage and action IDs are unchanged.</p>
+    <p>Added English labels, tool path checks and history clearing without deleting media.</p>
+  ]]></change-notes>
   <idea-version since-build="253"/>
   <depends>com.intellij.modules.platform</depends>
   <extensions defaultExtensionNs="com.intellij">
     <toolWindow id="DeviceSnap" anchor="right" icon="/capture.svg" factoryClass="capture.Factory"/>
   </extensions>
   <actions>
-    <action id="DeviceCapture.Screenshot" class="capture.Screenshot" text="DeviceSnap: 截图"/>
-    <action id="DeviceCapture.Record" class="capture.Record" text="DeviceSnap: 开始或停止录屏"/>
+    <action id="DeviceCapture.Screenshot" class="capture.Screenshot"/>
+    <action id="DeviceCapture.Record" class="capture.Record"/>
   </actions>
 </idea-plugin>

@@ -20,10 +20,16 @@ class Settings : PersistentStateComponent<Options> {
 
 class Factory : ToolWindowFactory {
     override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {
+        uiLocale = com.intellij.DynamicBundle.getLocale()
+        if (!com.intellij.openapi.util.SystemInfo.isMac) {
+            val label = javax.swing.JLabel(tr("mac"), javax.swing.SwingConstants.CENTER)
+            toolWindow.contentManager.addContent(ContentFactory.getInstance().createContent(label, "", false))
+            return
+        }
         val ui = Panel(service<Settings>().state) { title ->
             toolWindow.setTitle(title)
         }
-        toolWindow.setTitleActions(listOf(object : DumbAwareAction("切换右侧 / 底部", null, AllIcons.Actions.SwapPanels) {
+        toolWindow.setTitleActions(listOf(object : DumbAwareAction(tr("dock"), null, AllIcons.Actions.SwapPanels) {
             override fun actionPerformed(e: AnActionEvent) {
                 val bottom = toolWindow.anchor == ToolWindowAnchor.BOTTOM
                 toolWindow.setAnchor(if (bottom) ToolWindowAnchor.RIGHT else ToolWindowAnchor.BOTTOM, null)

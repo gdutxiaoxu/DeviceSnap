@@ -20,13 +20,13 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
     private var busy = false
     private var saving = false
     private var retry = false
-    private val abandon = button("结束重试","保留已有文件并解除录屏锁定") {
-        if (JOptionPane.showConfirmDialog(this,"请先确认手机已停止录屏。结束重试将保留已有文件。","结束重试",
+    private val abandon = button(tr("abandon"),tr("unlock")) {
+        if (JOptionPane.showConfirmDialog(this,tr("confirm"),tr("abandon"),
                 JOptionPane.OK_CANCEL_OPTION)==JOptionPane.OK_OPTION) {
             target?.let { locks.remove(it.key) }
             session=null
             retry=false
-            info("已结束重试")
+            info(tr("released"))
             controls()
         }
     }
@@ -41,23 +41,23 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
     private val loading = mutableSetOf<String>()
     val devices = JComboBox<Device>()
     val preview = Preview(prefs::commands) { expand() }
-    private val status = JLabel("正在发现设备…")
+    private val status = JLabel(tr("discover"))
     private val history = JPanel(BorderLayout())
     private val strip = JPanel()
     private val scroll = JScrollPane(strip)
     private val toolbar = JPanel(BorderLayout(6,6))
     private val picker = JPanel(BorderLayout(4,0))
     private val actions = JPanel(GridLayout(1,2,6,0))
-    private val folder = button("","设置截图和录屏目录") { settings() }
-    private val collapse = button("最近记录","展开或折叠历史") {
+    private val folder = button("",tr("folders")) { settings() }
+    private val collapse = button(tr("recent"),tr("collapse")) {
         prefs.collapsed = !prefs.collapsed
         layoutFor(width,height,true)
     }
-    val snap = button("截图","保存并预览截图") { screenshot() }
-    val record = button("● 录屏","开始 / 停止录屏") { toggle() }
+    val snap = button(tr("snap"),tr("snap.tip")) { screenshot() }
+    val record = button(tr("record"),tr("record.tip")) { toggle() }
     private val timer = Timer(500) {
         val now = System.currentTimeMillis()
-        if (isShowing && now >= nextRefresh && !scanning && session == null && !busy) refresh()
+        if (isShowing && SwingUtilities.getWindowAncestor(this)?.isActive == true && now >= nextRefresh && !scanning && session == null && !busy) refresh()
         session?.let {
             if (!saving && !retry) {
                 val elapsed = clock((now-startTime)/1000.0)
@@ -73,15 +73,15 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
         devices.addActionListener {
             if (!updating) {
                 prefs.selected = selected()?.key.orEmpty()
-                selected()?.let { info("已连接 · ${it.name}") }
+                selected()?.let { info(tr("connected", it.name)) }
                 controls()
             }
         }
         devices.minimumSize=Dimension(100,28)
         picker.add(devices)
         val extras = JPanel(GridLayout(1,2,2,0))
-        extras.add(iconButton(AllIcons.Actions.Refresh,"刷新设备") { refresh() })
-        extras.add(iconButton(AllIcons.General.Settings,"设置") { settings() })
+        extras.add(iconButton(AllIcons.Actions.Refresh,tr("refresh")) { refresh() })
+        extras.add(iconButton(AllIcons.General.Settings,tr("settings")) { settings() })
         picker.add(extras,BorderLayout.EAST)
         snap.isOpaque=true
         snap.isBorderPainted=false
@@ -97,6 +97,8 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
         folder.isBorderPainted=false
         folder.isContentAreaFilled=false
         scroll.border=null
+        scroll.viewport.addChangeListener { loadVisible() }
+        strip.addHierarchyListener { if (strip.isShowing) SwingUtilities.invokeLater { loadVisible() } }
         scroll.horizontalScrollBar.unitIncrement=24
         scroll.verticalScrollBar.unitIncrement=24
         status.border=EmptyBorder(0,4,0,0)
@@ -113,6 +115,13 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
     private fun selected() = devices.selectedItem as? Device
     private fun settings() {
         if (prefs.edit(this)) {
+            if (prefs.history.isEmpty()) {
+                dialog?.dispose()
+                active=null
+                cache.clear()
+                preview.clear()
+                updateHistory()
+            }
             controls()
             refresh()
             active?.let(::select)
@@ -124,12 +133,12 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
         devices.isEnabled = !live && !busy
         snap.isEnabled = d != null && d.status.isBlank() && !busy && !saving
         record.isEnabled = (live || snap.isEnabled) && !busy && !saving
-        if (!live) record.text="● 录屏"
-        if (retry && !saving) record.text="重试保存"
+        if (!live) record.text=tr("record")
+        if (retry && !saving) record.text=tr("retry")
         abandon.isVisible=retry && !saving
         val path = if (live || active?.video == true) prefs.movies else prefs.pictures
         folder.text = path.replaceFirst(home,"~")
-        folder.toolTipText = "截图  ${prefs.pictures}  ·  视频  ${prefs.movies}"
+        folder.toolTipText = tr("paths", prefs.pictures, prefs.movies)
         if (!live && !busy && d?.status?.isNotEmpty() == true) info(d.status)
     }
     private fun info(s: String) {
@@ -153,7 +162,7 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
             if (session != null || busy) return@async
             val list=result.getOrDefault(emptyList()).toMutableList()
             val old=selected()
-            if (old != null && list.none { it.key == old.key }) list.add(old.copy(status="已断开"))
+            if (old != null && list.none { it.key == old.key }) list.add(old.copy(status=tr("disconnected")))
             val choice=list.find { it.key == prefs.selected } ?: list.firstOrNull { it.status.isEmpty() } ?: list.firstOrNull()
             if ((0 until devices.itemCount).map(devices::getItemAt) != list) {
                 updating=true
@@ -162,8 +171,8 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
                 updating=false
                 if (choice!=null) prefs.selected=choice.key
             }
-            if (choice==null) info(errors.joinToString("\n").ifEmpty { "未发现设备 · 请连接手机或检查工具路径" })
-            else if (old != choice || status.text=="正在发现设备…") info("已连接 · ${choice.name}")
+            if (choice==null) info(errors.joinToString("\n").ifEmpty { tr("none") })
+            else if (old != choice || status.text==tr("discover")) info(tr("connected", choice.name))
             devices.toolTipText=errors.joinToString("\n").ifBlank { choice?.key.orEmpty() }
             controls()
         }
@@ -186,7 +195,7 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
         north.add(feedback,BorderLayout.SOUTH)
         add(north,BorderLayout.NORTH)
         add(preview)
-        collapse.text = if (prefs.collapsed) "▸  最近记录" else "▾  最近记录"
+        collapse.text = if (prefs.collapsed) tr("closed") else tr("expanded")
         val head = JPanel(BorderLayout(5,0))
         head.add(collapse,BorderLayout.WEST)
         head.add(folder)
@@ -210,7 +219,6 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
         strip.removeAll()
         val row = wide == true
         strip.layout=BoxLayout(strip,if (row) BoxLayout.Y_AXIS else BoxLayout.X_AXIS)
-        val t = prefs.commands()
         prefs.history.forEach { e ->
             val at = SimpleDateFormat("HH:mm:ss").format(Date(e.at))
             val label = if (e.video) "▶ ${e.duration}" else at
@@ -229,8 +237,21 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
             }
             if (e===active) b.border=BorderFactory.createLineBorder(Color(72,135,240),2,true)
             b.icon=cache[e.path]
-            b.putClientProperty("path",e.path)
-            if (b.icon==null && !prefs.collapsed && loading.add(e.path)) {
+            b.putClientProperty("entry",e)
+            strip.add(b)
+        }
+        strip.revalidate()
+        strip.repaint()
+        SwingUtilities.invokeLater { loadVisible() }
+    }
+    private fun loadVisible() {
+        if (closed || prefs.collapsed || !strip.isShowing) return
+        val visible = scroll.viewport.viewRect
+        val t = prefs.commands()
+        strip.components.filterIsInstance<JButton>().forEach { b ->
+            if (!visible.intersects(b.bounds)) return@forEach
+            val e = b.getClientProperty("entry") as Entry
+            if (b.icon==null && loading.add(e.path)) {
                 async(thumbnails, {
                     val img=t.frame(e.file,96)
                     val factor=minOf(60.0/img.width,46.0/img.height)
@@ -238,18 +259,16 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
                 }) { res ->
                     loading.remove(e.path)
                     res.onSuccess { icon ->
+                        if (e !in prefs.history) return@onSuccess
                         cache[e.path]=icon
-                        strip.components.filterIsInstance<JButton>().find { it.getClientProperty("path")==e.path }?.icon=icon
+                        strip.components.filterIsInstance<JButton>().find { it.getClientProperty("entry")===e }?.icon=icon
                     }
                 }
             }
-            strip.add(b)
         }
-        strip.revalidate()
-        strip.repaint()
     }
     private fun select(e: Entry) {
-        if (!e.file.exists()) { info("文件不存在 · ${e.path}"); return }
+        if (!e.file.exists()) { info(tr("gone", e.path)); return }
         active=e
         preview.open(e.file)
         controls()
@@ -273,11 +292,11 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
             window.title=next.file.name
             big.open(next.file)
         }
-        navigation.add(button("‹ 上一项","上一项") { move(-1) })
-        navigation.add(button("复制路径","复制路径") {
+        navigation.add(button(tr("previous"),tr("previous.tip")) { move(-1) })
+        navigation.add(button(tr("copy.path"),tr("copy.path")) {
             Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(showing.path),null)
         })
-        navigation.add(button("下一项 ›","下一项") { move(1) })
+        navigation.add(button(tr("next"),tr("next.tip")) { move(1) })
         window.add(navigation,BorderLayout.NORTH)
         window.addWindowListener(object: WindowAdapter() {
             override fun windowClosed(event: WindowEvent) { big.close(); dialog=null }
@@ -292,7 +311,8 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
         prefs.history.add(0,e)
         while (prefs.history.size>100) cache.remove(prefs.history.removeAt(100).path)
         select(e)
-        info("已保存 · ${d.name} · ${SimpleDateFormat("HH:mm:ss").format(Date(e.at))}")
+        val savedAt = SimpleDateFormat("HH:mm:ss").format(Date(e.at))
+        info(tr("saved", d.name, savedAt))
         status.toolTipText=file.absolutePath
     }
     private fun failure(e: Throwable) { info(e.message ?: e.javaClass.simpleName) }
@@ -304,7 +324,7 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
         val recording=locks.contains(d.key)
         busy=true
         controls()
-        info("正在截图…")
+        info(tr("capturing"))
         async(work={
             val file=tools.snap(d,dir,recording)
             file to (if (prefs.copy) runCatching { copyImage(tools.frame(file)) }.exceptionOrNull() else null)
@@ -312,7 +332,7 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
             busy=false
             result.onSuccess { (file,err) ->
                 saved(file,d)
-                if (err!=null) info("已保存，复制失败 · ${err.message}")
+                if (err!=null) info(tr("copy.failed", err.message))
             }.onFailure(::failure)
             controls()
         }
@@ -320,12 +340,12 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
     private fun toggle() {
         if (session != null) { stop(); return }
         val d=selected() ?: return
-        if (!locks.add(d.key)) { info("该设备正在另一窗口录屏"); return }
+        if (!locks.add(d.key)) { info(tr("locked")); return }
         target=d
         val tools=prefs.commands()
         val dir=File(prefs.movies)
         busy=true
-        info("正在启动录屏…")
+        info(tr("starting"))
         controls()
         worker.submit {
             val result=runCatching { tools.record(d,dir) }
@@ -335,7 +355,7 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
                     session=it
                     startTime=System.currentTimeMillis()
                     if (closed) { finishOnClose(it,d); return@invokeLater }
-                    info(if (d.emulated) "正在录屏 · 鸿蒙模拟器低帧率模式" else "正在录屏 · ${d.name}")
+                    info(if (d.emulated) tr("sampling") else tr("recording", d.name))
                     record.text="■  00:00"
                 }.onFailure { locks.remove(d.key); failure(it) }
                 controls()
@@ -347,8 +367,8 @@ class Panel(val prefs: Options, private val title: (String)->Unit = {}) : JPanel
         val d=target ?: return
         if (saving) return
         saving=true
-        info("正在保存视频…")
-        record.text="保存中…"
+        info(tr("finalizing"))
+        record.text=tr("saving")
         controls()
         val t=prefs.commands()
         worker.submit {

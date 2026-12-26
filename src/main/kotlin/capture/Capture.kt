@@ -37,13 +37,13 @@ class Output(dir: File, d: Device, ext: String) {
     val partial = File(dir, ".$id.$ext")
     init {
         Files.createDirectories(dir.toPath())
-        require(dir.canWrite()) { "无法写入 $dir" }
+        require(dir.canWrite()) { tr("write", dir) }
     }
     fun commit(): File {
-        check(partial.length() > 0) { "未生成文件" }
+        check(partial.length() > 0) { tr("empty") }
         if (file.extension == "mp4") {
-            check(completeMovie(partial)) { "无效视频，临时文件 $partial" }
-        } else check(ImageIO.read(partial) != null) { "无效截图" }
+            check(completeMovie(partial)) { tr("bad.video", partial) }
+        } else check(ImageIO.read(partial) != null) { tr("bad.image") }
         Files.move(partial.toPath(), file.toPath())
         return file
     }
@@ -60,7 +60,7 @@ private fun Tools.iphoneImage(t: List<String>, id: String, path: String, recordi
         if ("com.apple.coredevice.feature.capturescreenshot" !in errorText ||
             "CoreDeviceError error 1001" !in errorText) throw e
     }
-    check(!recording) { "此 iPhone 需短录屏取帧，请先停止当前录制" }
+    check(!recording) { tr("iphone.busy") }
     val ffmpeg=tool("ffmpeg")
     val temp=Files.createTempDirectory("device-capture-shot-")
     val clip=temp.resolve("frame.mp4")
@@ -112,10 +112,15 @@ fun Tools.record(d: Device, dir: File): Recording {
         Platform.Android -> t + listOf("shell","echo \$\$; exec screenrecord $remote")
         Platform.Simulator -> t + listOf("recordVideo","--codec=h264",path)
         Platform.IOS -> t + listOf("screenrecording","--device",d.id,"--destination",path,"--codec","h264")
-        else -> error("未知设备")
+        else -> error(tr("unknown"))
     }
     val log = Files.createTempFile("capture-record-", ".log").toFile()
-    val p = ProcessBuilder(args).redirectErrorStream(true).redirectOutput(log).start()
+    val p = try {
+        ProcessBuilder(args).redirectErrorStream(true).redirectOutput(log).start()
+    } catch (e: Exception) {
+        log.delete()
+        throw e
+    }
     val android = d.platform == Platform.Android
     var pid: Int? = null
     if (android) {
@@ -126,7 +131,9 @@ fun Tools.record(d: Device, dir: File): Recording {
         }
         if (pid == null || pid < 2) {
             p.destroy()
-            error("无法确认录屏进程 ${log.readText().take(200)}")
+            val detail = log.readText().take(200)
+            log.delete()
+            error(tr("process", detail))
         }
     }
     return object: Recording {
@@ -140,12 +147,12 @@ fun Tools.record(d: Device, dir: File): Recording {
                 } else command(listOf("/bin/kill","-INT",p.pid().toString()))
                 signalled = true
             }
-            check(p.waitFor(25,TimeUnit.SECONDS)) { "仍在封装视频，请稍后重试" }
+            check(p.waitFor(25,TimeUnit.SECONDS)) { tr("wait") }
             val msg = log.takeIf { it.exists() }?.readText().orEmpty().takeLast(350)
-            check(p.exitValue() in listOf(0,130)) { msg.ifBlank { "录屏异常退出 ${p.exitValue()}" } }
+            log.delete()
+            check(p.exitValue() in listOf(0,130)) { msg.ifBlank { tr("exit", p.exitValue()) } }
             if (android) command(t + listOf("pull",remote,path),timeout=180)
             val file = out.commit()
-            log.delete()
             if (android) runCatching { command(t + listOf("shell","rm",remote)) }
             return file
         }
@@ -182,6 +189,6 @@ private class HarmonyRecording(val t: List<String>, val out: Output): Recording 
             if (uri != null && remote == "/data/local/tmp/$name") runCatching { command(t + listOf("shell","rm",remote)) }
             return file
         }
-        error("未找到 $name，请检查手机是否已停止录屏，稍后重试下载")
+        error(tr("missing", name))
     }
 }

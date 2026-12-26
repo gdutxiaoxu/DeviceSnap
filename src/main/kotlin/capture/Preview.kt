@@ -45,12 +45,12 @@ fun Tools.duration(file: File): Double = command(listOf(tool("ffprobe"),"-v","er
     "-show_entries","format=duration","-of","csv=p=0",file.absolutePath)).let { if (it == "N/A") 0.0 else it.toDouble() }
 
 fun Tools.frame(file: File, width: Int = 800, at: Double = 0.0): BufferedImage {
-    if (file.extension != "mp4") return ImageIO.read(file) ?: error("图片无法读取")
+    if (file.extension != "mp4") return ImageIO.read(file) ?: error(tr("read"))
     val tmp = File.createTempFile("capture-frame-", ".png")
     try {
         command(listOf(tool("ffmpeg"),"-nostdin","-loglevel","error","-ss",at.toString(),"-i",file.absolutePath,
             "-frames:v","1","-vf","scale=$width:$width:force_original_aspect_ratio=decrease","-y",tmp.path))
-        return ImageIO.read(tmp) ?: error("无可用画面")
+        return ImageIO.read(tmp) ?: error(tr("no.frame"))
     } finally { tmp.delete() }
 }
 
@@ -80,9 +80,9 @@ class Preview(private val tools: () -> Tools, val expand: () -> Unit) : JPanel(B
             g.drawImage(img,(width-w)/2+drag.x,(height-h)/2+drag.y,w,h,null)
         }
     }
-    private val message = JLabel("选择设备后截图或录屏", SwingConstants.CENTER)
+    private val message = JLabel(tr("welcome"), SwingConstants.CENTER)
     private val bar = JPanel(BorderLayout(4,0))
-    private val play = button("▶","播放 / 暂停") { if (playing) pause() else start() }.apply { preferredSize=Dimension(36,28) }
+    private val play = button("▶",tr("play")) { if (playing) pause() else start() }.apply { preferredSize=Dimension(36,28) }
     private val time = JLabel()
     private val slider = JSlider(0,1000,0)
     private var updating = false
@@ -126,6 +126,16 @@ class Preview(private val tools: () -> Tools, val expand: () -> Unit) : JPanel(B
         zoom = if (factor == 0.0) 1.0 else (zoom*factor).coerceIn(0.25,12.0)
         canvas.repaint()
     }
+    fun clear() {
+        pause()
+        file = null
+        image = null
+        bar.removeAll()
+        message.text = tr("welcome")
+        message.toolTipText = null
+        revalidate()
+        repaint()
+    }
     fun open(f: File) {
         pause()
         file = f
@@ -135,7 +145,7 @@ class Preview(private val tools: () -> Tools, val expand: () -> Unit) : JPanel(B
         position = 0.0
         image = null
         bar.removeAll()
-        message.text = "正在加载…"
+        message.text = tr("loading")
         val actions = JPanel(FlowLayout(FlowLayout.CENTER,3,3))
         if (f.extension == "mp4") {
             play.isEnabled = false
@@ -145,15 +155,15 @@ class Preview(private val tools: () -> Tools, val expand: () -> Unit) : JPanel(B
             bar.add(actions,BorderLayout.WEST)
             bar.add(slider)
         } else {
-            actions.add(iconButton(AllIcons.Actions.Copy,"复制原图") { image?.let(::copyImage) })
-            actions.add(iconButton(AllIcons.General.ZoomOut,"缩小") { scale(0.8) })
-            actions.add(iconButton(AllIcons.General.FitContent,"适应窗口") { scale(0.0) })
-            actions.add(iconButton(AllIcons.General.ZoomIn,"放大") { scale(1.25) })
+            actions.add(iconButton(AllIcons.Actions.Copy,tr("copy")) { image?.let(::copyImage) })
+            actions.add(iconButton(AllIcons.General.ZoomOut,tr("out")) { scale(0.8) })
+            actions.add(iconButton(AllIcons.General.FitContent,tr("fit")) { scale(0.0) })
+            actions.add(iconButton(AllIcons.General.ZoomIn,tr("in")) { scale(1.25) })
             bar.add(actions)
         }
         val end = JPanel(FlowLayout(FlowLayout.RIGHT,3,3))
-        end.add(iconButton(AllIcons.Actions.OpenNewTab,"系统打开") { Desktop.getDesktop().open(f) })
-        end.add(iconButton(AllIcons.General.ExpandComponent,"独立预览 / 返回",expand))
+        end.add(iconButton(AllIcons.Actions.OpenNewTab,tr("open")) { Desktop.getDesktop().open(f) })
+        end.add(iconButton(AllIcons.General.ExpandComponent,tr("expand"),expand))
         bar.add(end,BorderLayout.EAST)
         revalidate()
         repaint()
@@ -174,14 +184,14 @@ class Preview(private val tools: () -> Tools, val expand: () -> Unit) : JPanel(B
                         length = len
                         play.isEnabled = len > 0
                         slider.isEnabled = len > 0
-                        if (len == 0.0 && f.extension=="mp4") time.text = "无时长 · 首帧"
+                        if (len == 0.0 && f.extension=="mp4") time.text = tr("duration")
                         render(img,position)
                     }
                 }
             } catch (e: Exception) {
                 SwingUtilities.invokeLater {
                     if (id == version.get()) {
-                        message.text = "预览失败，请用系统播放器打开"
+                        message.text = tr("preview.failed")
                         message.toolTipText = e.message
                     }
                 }
@@ -242,7 +252,7 @@ class Preview(private val tools: () -> Tools, val expand: () -> Unit) : JPanel(B
                 } finally { p.destroyForcibly(); decoder=null }
                 SwingUtilities.invokeLater { if (version.get()==id) { render(image ?: img,length); pause() } }
             } catch (e: Exception) {
-                SwingUtilities.invokeLater { if (version.get()==id) { pause(); message.text="无法播放，请用系统播放器打开" } }
+                SwingUtilities.invokeLater { if (version.get()==id) { pause(); message.text=tr("play.failed") } }
             }
         }
     }

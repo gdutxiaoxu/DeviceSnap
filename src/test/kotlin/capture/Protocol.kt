@@ -36,7 +36,7 @@ fun protocols() {
     check(File(dir,"calls").readLines().count { "ServiceExtAbility" in it }==2)
     check(list.single { it.platform==Platform.IOS }.status.isEmpty())
     File(dir,"disabled").createNewFile()
-    check(tools.discover().single { it.platform==Platform.IOS }.status=="请开启开发者模式")
+    check(tools.discover().single { it.platform==Platform.IOS }.status==tr("developer"))
     println("PASS iPhone developer mode state")
     println("PASS retry without repeated Harmony stop, multiple ADB ports")
 }
