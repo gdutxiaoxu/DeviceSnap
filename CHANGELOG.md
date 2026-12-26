@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-26)
 
 - Adopted `io.github.gdutxiaoxu.devicesnap`. Uninstall local 0.1.x builds first. Settings storage and action IDs are unchanged.
 - Added English and Simplified Chinese resources, a Marketplace icon, tool path checks and a macOS requirement message.

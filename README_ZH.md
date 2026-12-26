@@ -1,5 +1,11 @@
 # DeviceSnap
 
+[![Latest release](https://img.shields.io/github/v/release/gdutxiaoxu/DeviceSnap?color=2563eb)](https://github.com/gdutxiaoxu/DeviceSnap/releases/latest)
+[![ZIP downloads](https://img.shields.io/github/downloads/gdutxiaoxu/DeviceSnap/total?label=GitHub%20downloads)](https://github.com/gdutxiaoxu/DeviceSnap/releases)
+![macOS](https://img.shields.io/badge/macOS-IntelliJ%20Platform%20253%2B-333333)
+
+**[下载最新版](https://github.com/gdutxiaoxu/DeviceSnap/releases/latest)** · [查看 Marketplace 上架状态](https://plugins.jetbrains.com/plugin/37787-devicesnap)
+
 [English](README.md) · [0.2.0 自测](docs/testing-0.2.0.md) · [上架准备](docs/marketplace.md) · [更新日志](CHANGELOG.md)
 
 在 IntelliJ IDEA 或 Android Studio 中选择 Android、鸿蒙或 iOS 设备，直接截图、录屏和预览。当前支持 macOS。针对 IntelliJ 平台 253 编译，验证环境为 IntelliJ IDEA 2025.3.3、Android Studio 2025.3.4。通过外部 SDK 操作设备，无需修改被测项目。
@@ -10,9 +16,11 @@
 
 ## 使用
 
-首次安装请先按下方「构建与验证」生成 ZIP。
+从 [GitHub Releases](https://github.com/gdutxiaoxu/DeviceSnap/releases/latest) 的 Assets 下载 `DeviceSnap-0.2.0.zip`，无需解压。请避开 GitHub 自动生成的 Source code 压缩包。如需校验，把 `SHA256SUMS.txt` 下载到同一目录，运行 `shasum -a 256 -c SHA256SUMS.txt`。
 
-1. 在 IDE 的 Settings → Plugins → 齿轮 → Install Plugin from Disk 选择 `build/DeviceSnap-0.2.0.zip`，按 IDE 提示重新加载。
+如果 IDE 的 Marketplace 已能搜到 DeviceSnap（JunXu），可直接安装并跳到第 2 步。
+
+1. 在 IDE 的 Settings → Plugins → 齿轮 → Install Plugin from Disk 选择下载的插件 ZIP，按 IDE 提示重新加载。
 2. 打开 View → Tool Windows → DeviceSnap。选择目标设备。若列表不完整，在齿轮里检查工具路径，多个 ADB 端口用英文逗号分隔。
 3. 点击文件夹或齿轮设置截图、录屏各自的本地绝对路径。默认在用户目录 Pictures/DeviceSnap 和 Movies/DeviceSnap。新安装默认关闭自动复制。设置中可检测工具路径、清空记录并保留文件。路径检测只检查可执行文件，设备授权和 SDK 能力请另行确认。
 4. 点击截图保存原图。点击录屏启动，再次点击停止。等待视频封装和下载完成后再断开。设备自动停止时插件会尝试保存。下载失败先恢复连接再重试，手动结束重试前确认手机已停止录屏。
@@ -38,6 +46,10 @@
 ```
 
 测试需要 Python 3、FFmpeg 和 ffprobe。test 会验证 HDC、devicectl 录屏参数、失败重试、ADB 多端口、预览抽帧，并列出在线设备。若在 test 后追加明确的设备 ID，将真实截图录屏，切换系统设置页面以产生动态画面，并用 FFmpeg 检查文件。仅对专用测试设备使用。生成内容位于 build 下，勿分享包含设备画面的整个目录。sandbox.sh 用独立配置运行指定 IDE，构建产物和测试数据不会打进安装包。
+
+## 版本发布
+
+维护者可按[发布流程](docs/releasing.md)验证安装包并生成 GitHub Release 草稿。
 
 ## 许可和支持
 

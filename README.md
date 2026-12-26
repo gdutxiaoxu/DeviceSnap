@@ -1,5 +1,11 @@
 # DeviceSnap
 
+[![Latest release](https://img.shields.io/github/v/release/gdutxiaoxu/DeviceSnap?color=2563eb)](https://github.com/gdutxiaoxu/DeviceSnap/releases/latest)
+[![ZIP downloads](https://img.shields.io/github/downloads/gdutxiaoxu/DeviceSnap/total?label=GitHub%20downloads)](https://github.com/gdutxiaoxu/DeviceSnap/releases)
+![macOS](https://img.shields.io/badge/macOS-IntelliJ%20Platform%20253%2B-333333)
+
+**[Download latest release](https://github.com/gdutxiaoxu/DeviceSnap/releases/latest)** · [Check Marketplace availability](https://plugins.jetbrains.com/plugin/37787-devicesnap)
+
 [简体中文](README_ZH.md) · [0.2.0 tests](docs/testing-0.2.0.md) · [Release checklist](docs/marketplace.md) · [Changelog](CHANGELOG.md)
 
 Capture screenshots and record Android, HarmonyOS and iOS screens from IntelliJ IDEA or Android Studio on macOS. Pick a connected device, capture its screen and review the result without leaving the editor.
@@ -10,21 +16,15 @@ Capture screenshots and record Android, HarmonyOS and iOS screens from IntelliJ 
 
 ![Video preview and recent captures in the bottom dock with sample data](docs/marketplace/bottom.png)
 
-## Build and install
+## Installation
 
 **Upgrading from 0.1.x** Stop recording and note your folders and shortcuts. Uninstall Device Capture or DeviceSnap (`dev.local.devicecapture`) and restart if requested before installing `io.github.gdutxiaoxu.devicesnap`. Do not run both. The action IDs and `deviceCapture.xml` storage are shared. Keep the file to reuse existing settings. Old default paths may have been omitted. To keep them, reselect Pictures/DeviceCapture and Movies/DeviceCapture in Settings. Verify folders, clipboard preferences and key bindings after migration. Saved media is not moved.
 
-Use an IntelliJ Platform 253 distribution with its bundled Kotlin compiler and JBR. Tested with IntelliJ IDEA 2025.3.3 and Android Studio 2025.3.4.
+Tested on macOS with IntelliJ IDEA 2025.3.3 and Android Studio 2025.3.4. If DeviceSnap by JunXu is available in your IDE’s Marketplace, install it there and continue at step 2.
 
-```sh
-git clone https://github.com/gdutxiaoxu/DeviceSnap.git
-cd DeviceSnap
-./build.sh
-```
+For offline installation, download **DeviceSnap-0.2.0.zip** under **Assets** on [GitHub Releases](https://github.com/gdutxiaoxu/DeviceSnap/releases/latest). Skip the auto-generated source archives. To verify the ZIP, download `SHA256SUMS.txt` to the same folder and run `shasum -a 256 -c SHA256SUMS.txt`.
 
-If auto-detection picks the wrong IDE, set `IDE_HOME` to its Contents directory, for example `export IDE_HOME="/Applications/IntelliJ IDEA.app/Contents"`.
-
-1. Open **Settings → Plugins → ⚙ → Install Plugin from Disk** and select `build/DeviceSnap-0.2.0.zip` without extracting it.
+1. Open **Settings → Plugins → ⚙ → Install Plugin from Disk** and select the downloaded plugin ZIP without extracting it.
 2. Open **View → Tool Windows → DeviceSnap**. Controls follow the IDE language, with English and Simplified Chinese labels.
 3. Pick a device. Use **Screenshot** for a screenshot or **Record** to start and stop a recording. Keep the project open and the device connected until saving finishes.
 
@@ -43,7 +43,19 @@ Media stays local. New installs start with clipboard copying off. Settings can c
 
 ## Development
 
+Use an IntelliJ Platform 253 distribution with its bundled Kotlin compiler and JBR. Tested with IntelliJ IDEA 2025.3.3 and Android Studio 2025.3.4.
+
+```sh
+git clone https://github.com/gdutxiaoxu/DeviceSnap.git
+cd DeviceSnap
+./build.sh
+```
+
+If auto-detection picks the wrong IDE, set `IDE_HOME` to its Contents directory, for example `export IDE_HOME="/Applications/IntelliJ IDEA.app/Contents"`.
+
 Run `./build.sh test` with Python 3 and FFmpeg installed to run protocol tests and enumerate devices. Run `./sandbox.sh` after building to open a sample project with isolated IDE settings. Keep the entire `build/` directory private. Only the plugin ZIP is intended for installation.
+
+Maintainers can follow the [release guide](docs/releasing.md) to test the package and prepare a GitHub draft.
 
 ## License and support
 
